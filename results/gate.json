@@ -1,0 +1,115 @@
+{
+ "command": "results_gate.py results/gate_records.jsonl --by arm --group group --run run --metric regret_per_k_at_L1 --better lower --valid valid --trivial 0.5 --out results/gate.json",
+ "status": "passed",
+ "try_out": false,
+ "gate_version": 2,
+ "checked_rows": 10,
+ "plan_line": "Results check on the small test: PASSED on 10 run(s)",
+ "metrics": [
+  "regret_per_k_at_L1"
+ ],
+ "rows": [
+  {
+   "group": "fig4_beta_k10pct",
+   "arm": "beta_k10pct_cll",
+   "run": "0",
+   "valid": 1.0,
+   "regret_per_k_at_L1": 0.04753
+  },
+  {
+   "group": "fig4_beta_k10pct",
+   "arm": "beta_k10pct_softmax",
+   "run": "0",
+   "valid": 1.0,
+   "regret_per_k_at_L1": 0.12378
+  },
+  {
+   "group": "fig4_iclr_k10pct",
+   "arm": "iclr_k10pct_cll",
+   "run": "0",
+   "valid": 1.0,
+   "regret_per_k_at_L1": 0.07292
+  },
+  {
+   "group": "fig4_iclr_k10pct",
+   "arm": "iclr_k10pct_softmax",
+   "run": "0",
+   "valid": 1.0,
+   "regret_per_k_at_L1": 0.11962
+  },
+  {
+   "group": "fig4_neurips_k10pct",
+   "arm": "neurips_k10pct_cll",
+   "run": "0",
+   "valid": 1.0,
+   "regret_per_k_at_L1": 0.06663
+  },
+  {
+   "group": "fig4_neurips_k10pct",
+   "arm": "neurips_k10pct_softmax",
+   "run": "0",
+   "valid": 1.0,
+   "regret_per_k_at_L1": 0.10494
+  },
+  {
+   "group": "fig4_swissnsf_k10pct",
+   "arm": "swissnsf_k10pct_cll",
+   "run": "0",
+   "valid": 1.0,
+   "regret_per_k_at_L1": 0.04821
+  },
+  {
+   "group": "fig4_swissnsf_k10pct",
+   "arm": "swissnsf_k10pct_softmax",
+   "run": "0",
+   "valid": 1.0,
+   "regret_per_k_at_L1": 0.123
+  },
+  {
+   "group": "fig4_beta_iid_discrete_k10pct",
+   "arm": "beta_iid_discrete_k10pct_cll",
+   "run": "0",
+   "valid": 1.0,
+   "regret_per_k_at_L1": 0.04935
+  },
+  {
+   "group": "fig4_beta_iid_discrete_k10pct",
+   "arm": "beta_iid_discrete_k10pct_softmax",
+   "run": "0",
+   "valid": 1.0,
+   "regret_per_k_at_L1": 0.11171
+  }
+ ],
+ "units_with_more_than_one_record": 0,
+ "unit_records": [],
+ "left_out_by_choice": [],
+ "statements": [],
+ "problems": [],
+ "missing": [],
+ "notes": [
+  "the records also hold the numbers score, which no flag names: if you report one of them, it was not checked here. Name it with --metric."
+ ],
+ "trivial_is_zero": null,
+ "direction": [
+  "DIRECTION: regret_per_k_at_L1 in group=fig4_beta_k10pct (lower is better) against --trivial 0.5: better: beta_k10pct_cll 0.04753, beta_k10pct_softmax 0.1238. A diagnostic, not a verdict",
+  "DIRECTION: regret_per_k_at_L1 in group=fig4_iclr_k10pct (lower is better) against --trivial 0.5: better: iclr_k10pct_cll 0.07292, iclr_k10pct_softmax 0.1196. A diagnostic, not a verdict",
+  "DIRECTION: regret_per_k_at_L1 in group=fig4_neurips_k10pct (lower is better) against --trivial 0.5: better: neurips_k10pct_cll 0.06663, neurips_k10pct_softmax 0.1049. A diagnostic, not a verdict",
+  "DIRECTION: regret_per_k_at_L1 in group=fig4_swissnsf_k10pct (lower is better) against --trivial 0.5: better: swissnsf_k10pct_cll 0.04821, swissnsf_k10pct_softmax 0.123. A diagnostic, not a verdict",
+  "DIRECTION: regret_per_k_at_L1 in group=fig4_beta_iid_discrete_k10pct (lower is better) against --trivial 0.5: better: beta_iid_discrete_k10pct_cll 0.04935, beta_iid_discrete_k10pct_softmax 0.1117. A diagnostic, not a verdict"
+ ],
+ "unequal_rows": null,
+ "varies_by_design": [],
+ "acknowledged": [],
+ "replay": [],
+ "not_checked": [
+  "--untrained",
+  "--pred",
+  "--moved/--loss",
+  "--zero-share",
+  "--kl",
+  "--update-fraction",
+  "--replay",
+  "--item (which rows each run scores: only their number was compared)"
+ ],
+ "gate": "GATE PASSED: no problem found in 10 row(s). regret_per_k_at_L1 in group=fig4_beta_k10pct: beta_k10pct_cll 0.04753, beta_k10pct_softmax 0.1238 against --trivial 0.5; regret_per_k_at_L1 in group=fig4_iclr_k10pct: iclr_k10pct_cll 0.07292, iclr_k10pct_softmax 0.1196 against --trivial 0.5; regret_per_k_at_L1 in group=fig4_neurips_k10pct: neurips_k10pct_cll 0.06663, neurips_k10pct_softmax 0.1049 against --trivial 0.5; regret_per_k_at_L1 in group=fig4_swissnsf_k10pct: swissnsf_k10pct_cll 0.04821, swissnsf_k10pct_softmax 0.123 against --trivial 0.5; regret_per_k_at_L1 in group=fig4_beta_iid_discrete_k10pct: beta_iid_discrete_k10pct_cll 0.04935, beta_iid_discrete_k10pct_softmax 0.1117 against --trivial 0.5. A score that is not named here was not checked. Put this table in the README."
+}

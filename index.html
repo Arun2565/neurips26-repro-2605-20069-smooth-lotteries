@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Smooth Partial Lotteries: Interactive Explainer &amp; Reproduction (arXiv:2605.20069)</title>
+    <style>
+      :root {
+        --bg: #f6f8fb;
+        --surface: #ffffff;
+        --surface-alt: #edf2f7;
+        --ink: #111827;
+        --muted: #4b5563;
+        --border: #d5dde8;
+        --border-strong: #b4c0d0;
+
+        --cll: #1d4ed8;
+        --cll-soft: rgba(29, 78, 216, 0.11);
+        --sm: #c85214;
+        --sm-soft: rgba(200, 82, 20, 0.12);
+        --good: #0d7a6c;
+        --good-soft: rgba(13, 122, 108, 0.12);
+        --bad: #b91c1c;
+        --bad-soft: rgba(185, 28, 28, 0.11);
+
+        --radius: 10px;
+        --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      *:focus:not(:focus-visible) { outline: none; }
+      :focus-visible { outline: 2px solid var(--cll); outline-offset: 2px; }
+      [hidden] { display: none !important; }
+
+      html {
+        background: var(--bg);
+        color: var(--ink);
+        font: 400 15px / 1.52 var(--sans);
+        scroll-behavior: smooth;
+        overflow-x: clip;
+      }
+
+      body { margin: 0; overflow-x: clip; }
+      a { color: var(--cll); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      code, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+      svg, img { display: block; max-width: 100%; height: auto; }
+
+      .container {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 0 clamp(18px, 3vw, 32px);
+      }
+
+      /* Top sticky bar */
+      .topbar {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+      }
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 11px 0;
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 700;
+        font-size: 1rem;
+        letter-spacing: -0.015em;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+      }
+      .pill-arxiv { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); }
+      .pill-verified { background: var(--good-soft); color: var(--good); border: 1px solid rgba(13, 122, 108, 0.3); }
+      .topnav { display: flex; gap: 16px; font-size: 0.9rem; font-weight: 600; flex-wrap: wrap; }
+      .topnav a { color: var(--muted); }
+      .topnav a:hover { color: var(--ink); text-decoration: none; }
+
+      /* Hero */
+      .hero { padding: 28px 0 18px; }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.48fr 1fr;
+        gap: 22px;
+        align-items: end;
+      }
+      @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
+      h1 {
+        font-size: clamp(1.65rem, 2.9vw, 2.25rem);
+        line-height: 1.13;
+        letter-spacing: -0.025em;
+        margin: 0 0 10px;
+      }
+      .hero-sub { color: var(--muted); font-size: 0.98rem; margin: 0; max-width: 66ch; }
+      .hero-meta {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 13px 16px;
+        font-size: 0.87rem;
+        display: grid;
+        gap: 6px;
+      }
+      .meta-row { display: flex; justify-content: space-between; gap: 12px; }
+      .meta-k { color: var(--muted); }
+      .meta-v { font-family: var(--mono); font-weight: 600; text-align: right; }
+
+      /* Sections */
+      .section { margin: 22px 0 38px; }
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      h2 { font-size: 1.3rem; letter-spacing: -0.018em; margin: 0; }
+      .section-note { color: var(--muted); font-size: 0.9rem; margin: 0; }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: clamp(14px, 2vw, 20px);
+      }
+
+      /* Live Key Telemetry */
+      .numbers {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+        gap: 10px 18px;
+        padding-bottom: 14px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      .number b {
+        display: block;
+        font-size: 1.38rem;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+      }
+      .number span { display: block; margin-top: 2px; font-size: 0.86rem; color: var(--muted); }
+      .number.cll b { color: var(--cll); }
+      .number.sm b { color: var(--sm); }
+      .number.good b { color: var(--good); }
+
+      /* Controls */
+      .ctrl-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px 14px;
+        margin-bottom: 12px;
+      }
+      .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .btn {
+        font: 600 0.86rem / 1.2 var(--sans);
+        padding: 7px 11px;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--ink);
+        cursor: pointer;
+        transition: background-color 0.13s ease, border-color 0.13s ease;
+      }
+      .btn:hover { background: var(--surface-alt); }
+      .btn[aria-pressed='true'] { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+      .btn.primary { background: var(--cll); color: #ffffff; border-color: var(--cll); }
+      .btn.primary:hover { background: #173da8; }
+      .btn.bump-active { background: var(--bad); color: #ffffff; border-color: var(--bad); }
+
+      .sliders-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+        gap: 10px 16px;
+        margin-bottom: 14px;
+      }
+      .slider-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 13px;
+      }
+      .slider-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        font-size: 0.88rem;
+        margin-bottom: 4px;
+      }
+      .slider-head .mono { color: var(--cll); font-weight: 700; }
+      .slider-box input[type='range'] { width: 100%; accent-color: var(--cll); cursor: pointer; }
+      .slider-foot { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); }
+
+      /* Dual Charts */
+      .charts-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+        gap: 14px;
+        align-items: stretch;
+      }
+      @media (max-width: 780px) { .charts-row { grid-template-columns: 1fr; } }
+      .chart-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+      }
+      .chart-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+      }
+      .chart-title { font-weight: 700; font-size: 0.96rem; }
+      .chart-sub { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+      .legend-row { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 6px; font-size: 0.84rem; color: var(--muted); }
+      .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+      .leg-swatch { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+      .leg-swatch.cll { background: var(--cll); }
+      .leg-swatch.sm { background: var(--sm); }
+      .leg-swatch.thresh { background: var(--bad); }
+
+      /* Live Draw Roster */
+      .slate-box {
+        margin-top: 14px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 14px;
+      }
+      .slate-rows { display: grid; gap: 8px; margin-top: 8px; }
+      .slate-row {
+        display: grid;
+        grid-template-columns: 142px 1fr;
+        gap: 8px 12px;
+        align-items: center;
+      }
+      @media (max-width: 620px) { .slate-row { grid-template-columns: 1fr; gap: 4px; } }
+      .slate-lbl { font-size: 0.86rem; font-weight: 700; line-height: 1.25; }
+      .slate-lbl span { display: block; font-weight: 500; color: var(--muted); font-family: var(--mono); font-size: 0.82rem; }
+      .slate-lbl.cll { color: var(--cll); }
+      .slate-lbl.sm { color: var(--sm); }
+
+      .paper-strip { display: grid; grid-template-columns: repeat(40, minmax(0, 1fr)); gap: 2px; }
+      .p-cell {
+        height: 24px;
+        border-radius: 3px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        cursor: pointer;
+        padding: 0;
+      }
+      .p-cell:hover { border-color: var(--ink); }
+      .p-cell.cll-acc { background: var(--cll); border-color: var(--cll); }
+      .p-cell.cll-auto { background: var(--good); border-color: var(--good); }
+      .p-cell.sm-acc { background: var(--sm); border-color: var(--sm); }
+      .p-cell.selected { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 2; }
+      .tier-axis {
+        display: flex;
+        justify-content: space-between;
+        font: 500 0.82rem / 1.2 var(--mono);
+        color: var(--muted);
+        margin-top: 6px;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      /* Perturbation Inspector */
+      .perturb-bar {
+        margin-top: 12px;
+        padding: 12px 14px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--cll);
+        border-radius: 6px;
+        display: grid;
+        gap: 9px;
+      }
+      .perturb-bar.active { border-left-color: var(--bad); }
+      .perturb-info { font-size: 0.89rem; line-height: 1.42; }
+      .perturb-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      @media (max-width: 620px) { .perturb-metrics { grid-template-columns: 1fr; } }
+      .pm-tile {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 8px 10px;
+        font-size: 0.86rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .pm-tile .pm-k { display: block; color: var(--muted); font-weight: 600; }
+      .pm-tile .pm-v { display: block; font-family: var(--mono); font-weight: 700; margin-top: 2px; font-size: 0.94rem; }
+      .pm-tile .pm-sub { display: block; font-family: var(--mono); color: var(--muted); font-size: 0.82rem; margin-top: 1px; }
+      .pm-tile.cll .pm-v { color: var(--cll); }
+      .pm-tile.sm .pm-v { color: var(--sm); }
+      .pm-tile.bad .pm-v { color: var(--bad); }
+
+      /* SVG classes */
+      .svg-prob { max-width: 520px; width: 100%; margin: 0 auto; }
+      .svg-front { max-width: 440px; width: 100%; margin: 0 auto; }
+      .ax-line { stroke: var(--border-strong); stroke-width: 1.4; }
+      .ax-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 3; }
+      .svg-lbl { fill: var(--muted); font-family: var(--mono); font-weight: 600; }
+      .svg-lbl-cll { fill: var(--cll); font-family: var(--mono); font-weight: 700; }
+      .svg-lbl-sm { fill: var(--sm); font-family: var(--mono); font-weight: 700; }
+      .svg-lbl-good { fill: var(--good); font-family: var(--mono); font-weight: 700; }
+      .svg-halo { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+      .band-lot { fill: rgba(29, 78, 216, 0.06); }
+      .band-acc { fill: rgba(13, 122, 108, 0.07); }
+      .line-cll { fill: none; stroke: var(--cll); stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round; }
+      .line-sm { fill: none; stroke: var(--sm); stroke-width: 2.4; stroke-dasharray: 6 3; stroke-linejoin: round; }
+      .line-thresh { fill: none; stroke: var(--bad); stroke-width: 2; stroke-dasharray: 2 3; }
+      .cursor-line { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 3 3; opacity: 0.65; }
+      .dot-cll-in { fill: var(--cll); stroke: var(--surface); stroke-width: 1.2; }
+      .dot-cll-out { fill: var(--surface); stroke: var(--cll); stroke-width: 1.6; }
+      .dot-sm-in { fill: var(--sm); stroke: var(--surface); stroke-width: 1.2; }
+      .dot-sm-out { fill: var(--surface); stroke: var(--sm); stroke-width: 1.5; }
+      .dot-sel { fill: var(--bad); stroke: var(--surface); stroke-width: 2; }
+      .dot-frontier-cll { fill: var(--cll); stroke: var(--surface); stroke-width: 2; }
+      .dot-frontier-sm { fill: var(--sm); stroke: var(--surface); stroke-width: 2; }
+
+      /* Tables */
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.89rem; font-variant-numeric: tabular-nums; }
+      th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+      th {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        background: var(--bg);
+      }
+      .tag-ok {
+        display: inline-block;
+        font-family: var(--mono);
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 5px;
+        background: var(--good-soft);
+        color: var(--good);
+        white-space: nowrap;
+      }
+      .tag-nuance {
+        display: inline-block;
+        font-family: var(--mono);
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 5px;
+        background: var(--sm-soft);
+        color: var(--sm);
+        white-space: nowrap;
+      }
+
+      /* Figure Viewer */
+      .fig-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+      .fig-img {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #ffffff;
+      }
+      .fig-caption { margin-top: 10px; font-size: 0.9rem; color: var(--muted); }
+
+      /* Nuance Cards */
+      .nuance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+      .nuance-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-top: 3px solid var(--cll);
+        border-radius: var(--radius);
+        padding: 15px 16px;
+      }
+      .nuance-card.warn { border-top-color: var(--sm); }
+      .nuance-card h3 { font-size: 1rem; margin: 0 0 6px; }
+      .nuance-card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+
+      /* File Cards */
+      .files-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+      .file-card {
+        display: block;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 14px;
+        transition: border-color 0.14s ease;
+      }
+      .file-card:hover { border-color: var(--cll); text-decoration: none; }
+      .file-name { font-family: var(--mono); font-size: 0.88rem; font-weight: 700; color: var(--cll); }
+      .file-desc { font-size: 0.85rem; color: var(--muted); margin-top: 3px; }
+
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 20px 0 34px;
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span>Smooth Partial Lotteries Lab</span>
+          <span class="pill pill-arxiv">arXiv:2605.20069</span>
+          <span class="pill pill-verified">VERIFIED</span>
+        </div>
+        <nav class="topnav" aria-label="Page sections">
+          <a href="#simulator">Live Simulator</a>
+          <a href="#scorecard">Scorecard</a>
+          <a href="#figures">Figures</a>
+          <a href="#nuances">Audit Nuances</a>
+          <a href="#artifacts">Code &amp; Trace</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero-grid">
+          <div>
+            <h1>Smooth Partial Lotteries for Stable Randomized Selection</h1>
+            <p class="hero-sub">
+              Interactive NeurIPS/ICLR peer-review lottery simulator and full CPU reproduction of Goldberg, Fanti &amp;
+              Shah (NeurIPS 2026). Drag smoothness <code>L</code> and acceptance rate <code>k/n</code> to watch the
+              Clipped Linear Lottery beat Top&#8209;k Softmax and eliminate 3&#8209;tier cliff jumps on real review data.
+            </p>
+          </div>
+          <div class="hero-meta">
+            <div class="meta-row"><span class="meta-k">Assigned claim</span><span class="meta-v">Sec. 7.2, Fig. 4 (k/n = 10%)</span></div>
+            <div class="meta-row"><span class="meta-k">Primary result</span><span class="meta-v">CLL &lt; Softmax at 60/60 L pts (4/4 datasets)</span></div>
+            <div class="meta-row"><span class="meta-k">Real-data match</span><span class="meta-v">0.0000 max CLL err vs. authors CSV</span></div>
+            <div class="meta-row"><span class="meta-k">Sec. 7.1 cliff jump</span><span class="meta-v">Swiss NSF 0.53–0.64 vs. CLL 0.019</span></div>
+            <div class="meta-row"><span class="meta-k">Compute cost</span><span class="meta-v">$0.00 (local CPU, 14.3 min)</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE INTERACTIVE PEER-REVIEW LOTTERY SIMULATOR -->
+      <section class="section" id="simulator">
+        <div class="section-head">
+          <h2>Live NeurIPS / ICLR Peer-Review Lottery Simulator</h2>
+          <p class="section-note">Exact in-browser Algorithm 1 (capped-simplex projection + Madow systematic sampling) vs. Theorem 5.3 Top&#8209;k Softmax.</p>
+        </div>
+
+        <div class="card">
+          <div class="numbers" aria-label="Live comparison metrics">
+            <div class="number cll">
+              <b id="k-regret">3.9&times; lower</b>
+              <span id="k-regret-sub">CLL regret vs. Top-k Softmax</span>
+            </div>
+            <div class="number good">
+              <b id="k-tiers">6 / 10 / 24</b>
+              <span id="k-tiers-sub">CLL auto-accept / lottery / reject (Softmax: 0 / 40 / 0)</span>
+            </div>
+            <div class="number">
+              <b id="k-budget">&le; 0.311</b>
+              <span id="k-budget-sub">max total &Delta;p for +1 review tick</span>
+            </div>
+            <div class="number sm">
+              <b id="k-lowest">5.75 vs. 5.50</b>
+              <span id="k-lowest-sub">lowest score accepted in this draw (CLL vs. Softmax)</span>
+            </div>
+          </div>
+
+          <div class="ctrl-bar">
+            <div class="btn-group" role="group" aria-label="Peer-review dataset batch">
+              <button class="btn" data-ds="borderline" aria-pressed="true">Borderline AC Batch</button>
+              <button class="btn" data-ds="neurips" aria-pressed="false">NeurIPS 2024 (Real)</button>
+              <button class="btn" data-ds="iclr" aria-pressed="false">ICLR 2025 (Real)</button>
+              <button class="btn" data-ds="swissnsf" aria-pressed="false">Swiss NSF (Real, 1–6)</button>
+            </div>
+            <div class="btn-group" role="group" aria-label="Acceptance presets and actions">
+              <button class="btn" data-preset="oral" aria-pressed="false">Oral 10%</button>
+              <button class="btn" data-preset="main" aria-pressed="true">Main 25%</button>
+              <button class="btn" data-preset="workshop" aria-pressed="false">50%</button>
+              <button class="btn primary" id="btn-draw">Draw New Slate</button>
+              <button class="btn" id="btn-bump" aria-pressed="false">+1 Tick Test</button>
+              <button class="btn" id="btn-thresh" aria-pressed="true">3-Tier Cliff</button>
+            </div>
+          </div>
+
+          <div class="sliders-row">
+            <div class="slider-box">
+              <div class="slider-head">
+                <label for="sl-L"><strong>Smoothness L</strong> (larger = steeper)</label>
+                <span class="mono" id="lbl-L">L = 2.8 (w = 5.6, &tau; = 0.066)</span>
+              </div>
+              <input id="sl-L" type="range" min="0.8" max="16.0" step="0.1" value="2.8" />
+              <div class="slider-foot">
+                <span>0.8 (near-uniform)</span>
+                <span>16.0 (near top-k)</span>
+              </div>
+            </div>
+            <div class="slider-box">
+              <div class="slider-head">
+                <label for="sl-k"><strong>Acceptance Rate k/n</strong></label>
+                <span class="mono" id="lbl-k">25% (10 of 40 papers)</span>
+              </div>
+              <input id="sl-k" type="range" min="4" max="20" step="1" value="10" />
+              <div class="slider-foot">
+                <span>10% (4 / 40)</span>
+                <span>50% (20 / 40)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-row">
+            <div class="chart-box">
+              <div class="chart-head">
+                <span class="chart-title">Acceptance Probability vs. Mean Score</span>
+                <span class="chart-sub">Filled dots = accepted in this draw</span>
+              </div>
+              <svg class="svg-prob" id="svg-prob" viewBox="0 0 380 230" role="img" aria-label="Selection probability vs review score"></svg>
+              <div class="legend-row">
+                <span class="leg-item"><span class="leg-swatch cll"></span>Clipped Linear</span>
+                <span class="leg-item"><span class="leg-swatch sm"></span>Top-k Softmax (matched L)</span>
+                <span class="leg-item" id="leg-thresh"><span class="leg-swatch thresh"></span>3-Tier Threshold</span>
+              </div>
+            </div>
+
+            <div class="chart-box">
+              <div class="chart-head">
+                <span class="chart-title">Regret vs. Smoothness L (Lower Is Better)</span>
+                <span class="chart-sub">Normalized regret R / k</span>
+              </div>
+              <svg class="svg-front" id="svg-front" viewBox="0 0 340 230" role="img" aria-label="Regret vs smoothness L frontier"></svg>
+              <div class="legend-row">
+                <span class="leg-item"><span class="leg-swatch cll"></span>Clipped Linear O(k/L)</span>
+                <span class="leg-item"><span class="leg-swatch sm"></span>Top-k Softmax O(k log n / L)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="slate-box">
+            <div class="chart-head">
+              <span class="chart-title">This Random Draw: 40 Submissions Ranked High to Low (Click Any Paper)</span>
+              <span class="chart-sub" id="draw-sub">Draw #1: Teal = CLL auto-accept, Blue = CLL lottery win, Orange = Softmax win</span>
+            </div>
+            <div class="slate-rows">
+              <div class="slate-row">
+                <div class="slate-lbl cll">Clipped Linear<span id="cll-draw-stat">avg 7.50, min 5.75</span></div>
+                <div class="paper-strip" id="strip-cll"></div>
+              </div>
+              <div class="slate-row">
+                <div class="slate-lbl sm">Top-k Softmax<span id="sm-draw-stat">avg 7.42, min 5.50</span></div>
+                <div class="paper-strip" id="strip-sm"></div>
+              </div>
+            </div>
+            <div class="tier-axis">
+              <span id="ax-left">#1 (high score)</span>
+              <span id="cutoff-marker">Cutoff rank #10</span>
+              <span id="ax-right">#40 (low score)</span>
+            </div>
+          </div>
+
+          <div class="perturb-bar" id="perturb-bar">
+            <div class="perturb-info" id="perturb-info"></div>
+            <div class="perturb-metrics">
+              <div class="pm-tile cll">
+                <span class="pm-k">Clipped Linear</span>
+                <span class="pm-v" id="pm-cll"></span>
+                <span class="pm-sub" id="pm-cll-sub"></span>
+              </div>
+              <div class="pm-tile sm">
+                <span class="pm-k">Top-k Softmax</span>
+                <span class="pm-v" id="pm-sm"></span>
+                <span class="pm-sub" id="pm-sm-sub"></span>
+              </div>
+              <div class="pm-tile bad">
+                <span class="pm-k">3-Tier Cliff</span>
+                <span class="pm-v" id="pm-th"></span>
+                <span class="pm-sub" id="pm-th-sub"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCORECARD -->
+      <section class="section" id="scorecard">
+        <div class="section-head">
+          <h2>Verified Reproduction Scorecard</h2>
+          <p class="section-note">All values computed locally by <code>bash run.sh</code> and archived in <code>results/results.json</code>.</p>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Experiment / Paper Claim</th>
+                  <th>Metric</th>
+                  <th>Paper / Upstream CSV</th>
+                  <th>Reproduced Value</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Sec. 7.2 Fig. 4 (Primary):</strong> Beta(2,2)<br />n=200, r=5, k=20 (10%), 50 trials</td>
+                  <td>Regret/k at L=1.0 &amp; all-15-L dominance</td>
+                  <td class="mono">0.0468 vs. 0.1240<br />gap 0.0772 (15/15)</td>
+                  <td class="mono"><strong>0.0475 &plusmn; 0.0034 vs. 0.1238 &plusmn; 0.0052</strong><br />gap 0.0763 (15/15)</td>
+                  <td><span class="tag-ok">VERIFIED</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Sec. 7.2 Fig. 4 (Primary):</strong> ICLR 2025<br />n=3,710 accepted, r<sub>min</sub>=3, k=371 (10%)</td>
+                  <td>Regret/k at L=1.0 &amp; all-15-L dominance</td>
+                  <td class="mono">0.0729 vs. 0.1196<br />gap 0.0467 (15/15)</td>
+                  <td class="mono"><strong>0.0729 vs. 0.1196</strong><br />gap 0.0467 (0.0 CLL err; 15/15)</td>
+                  <td><span class="tag-ok">VERIFIED</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Sec. 7.2 Fig. 4 (Primary):</strong> NeurIPS 2024<br />n=4,034 accepted, r<sub>min</sub>=3, k=403 (10%)</td>
+                  <td>Regret/k at L=1.0 &amp; all-15-L dominance</td>
+                  <td class="mono">0.0666 vs. 0.1049<br />gap 0.0383 (15/15)</td>
+                  <td class="mono"><strong>0.0666 vs. 0.1049</strong><br />gap 0.0383 (0.0 CLL err; 15/15)</td>
+                  <td><span class="tag-ok">VERIFIED</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Sec. 7.2 Fig. 4 (Primary):</strong> Swiss NSF<br />n=353 grants, r<sub>min</sub>=5, k=35 (10%)</td>
+                  <td>Regret/k at L=1.0 &amp; all-15-L dominance</td>
+                  <td class="mono">0.0482 vs. 0.1228<br />gap 0.0746 (15/15)</td>
+                  <td class="mono"><strong>0.0482 vs. 0.1230</strong><br />gap 0.0748 (0.0 CLL err; 15/15)</td>
+                  <td><span class="tag-ok">VERIFIED</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Sensitivity Check:</strong> Literal discretized i.i.d. Beta(2,2)<br />10 discrete levels, sample-mean utility, 50 trials</td>
+                  <td>Regret/k at L=1.0 &amp; all-15-L dominance</td>
+                  <td class="mono">Paper prose model</td>
+                  <td class="mono"><strong>0.0493 &plusmn; 0.0033 vs. 0.1117 &plusmn; 0.0055</strong><br />gap 0.0624 (15/15)</td>
+                  <td><span class="tag-nuance">NUANCE</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Appendix G:</strong> k/n = 33% &amp; 50%<br />All 4 datasets &times; 15 L values</td>
+                  <td>Fraction of points where CLL &lt; Softmax</td>
+                  <td class="mono">100% (120 / 120)</td>
+                  <td class="mono"><strong>100% (120 / 120)</strong> strictly lower</td>
+                  <td><span class="tag-ok">VERIFIED</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Sec. 7.1 Instability:</strong> +1 review tick at k=10%<br />ICLR 2025 &amp; NeurIPS 2024</td>
+                  <td>Max single-paper jump max<sub>i</sub> |&Delta;p<sub>i</sub>|</td>
+                  <td class="mono">Swiss NSF &gt; 0.30<br />(0.532 ICLR, 0.633 NeurIPS)</td>
+                  <td class="mono">Swiss NSF: <strong>0.5316</strong> ICLR / <strong>0.6362</strong> NeurIPS<br />CLL(L=1/3): <strong>0.0185</strong> (28.7&times; lower)</td>
+                  <td><span class="tag-ok">VERIFIED</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Sec. 7.3 Tightness (Fig. 5):</strong> n = 1,000<br />k &in; {100, 333, 500}, L &in; {1..5}</td>
+                  <td>Empirical smoothness ratio L&#770; / L</td>
+                  <td class="mono">CLL &approx; 99%, SM &approx; 95%</td>
+                  <td class="mono">CLL <strong>99.89%</strong> (all 15 pts &ge; 99.8%)<br />SM max <strong>102.5%</strong> (20k MC)</td>
+                  <td><span class="tag-ok">VERIFIED</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- FIGURES -->
+      <section class="section" id="figures">
+        <div class="section-head">
+          <h2>Generated Reproduction Figures</h2>
+          <p class="section-note">Saved PNGs from <code>src/make_plots.py</code> backed directly by <code>results/results.json</code>.</p>
+        </div>
+        <div class="card">
+          <div class="fig-tabs" role="group" aria-label="Select figure">
+            <button class="btn" data-fig="fig4" aria-pressed="true">Fig. 4: Primary 4-Dataset Regret vs. L (10%)</button>
+            <button class="btn" data-fig="appg" aria-pressed="false">Appendix G (33%, 50%) &amp; Beta Sensitivity</button>
+            <button class="btn" data-fig="sec71" aria-pressed="false">Sec. 7.1 Instability &amp; Sec. 7.3 Tightness</button>
+          </div>
+          <img id="fig-img" class="fig-img" src="figures/fig4_regret_vs_L_k10pct.png" alt="Figure 4 reproduction across Beta, ICLR 2025, NeurIPS 2024, and Swiss NSF" />
+          <p class="fig-caption" id="fig-caption">
+            <strong>Figure 4 Primary Reproduction (k/n = 10%):</strong> Solid lines show our independent reproduction;
+            hollow markers overlay the authors' published CSVs (0.0 max CLL error on ICLR 2025, NeurIPS 2024, and Swiss NSF).
+          </p>
+        </div>
+      </section>
+
+      <!-- AUDIT NUANCES -->
+      <section class="section" id="nuances">
+        <div class="section-head">
+          <h2>Key Audit Findings &amp; Implementation Nuances</h2>
+          <p class="section-note">Subtle details verified by auditing <code>akgoldberg/smooth_lottery</code> alongside the paper prose.</p>
+        </div>
+        <div class="nuance-grid">
+          <div class="nuance-card warn">
+            <h3>1. Hierarchical vs. Discretized i.i.d. Beta(2,2)</h3>
+            <p>
+              Section 7 prose describes synthetic reviews as i.i.d. Beta(2,2) discretized to 10 levels, whereas
+              <code>data_utils.py</code> samples continuous latent qualities &theta;<sub>i</sub> &sim; Beta(2,2),
+              X<sub>ij</sub>|&theta;<sub>i</sub> &sim; Beta(100&theta;<sub>i</sub>, 100(1&minus;&theta;<sub>i</sub>))
+              and scores regret against &theta;. Running both shows CLL strictly dominates Softmax at all 15 L points
+              under both, with L=1.0 gap <strong>0.0763</strong> (upstream) vs. <strong>0.0624</strong> (literal i.i.d.).
+            </p>
+          </div>
+          <div class="nuance-card">
+            <h3>2. Conservative r<sub>min</sub> Calibration on Real Conferences</h3>
+            <p>
+              Real ICLR 2025 (n=3,710) and NeurIPS 2024 (n=4,034) papers have variable review counts (median 4, min 3
+              after dropping 1 outlier each). Both mechanisms calibrate conservatively with D<sub>u</sub> = 1/r<sub>min</sub> = 1/3
+              so the global L-smoothness bound holds for every single paper.
+            </p>
+          </div>
+          <div class="nuance-card">
+            <h3>3. 28.7&times;–34.4&times; Lower Single-Review Jump</h3>
+            <p>
+              On real ICLR 2025 and NeurIPS 2024 data at 10% acceptance, changing one single reviewer's score by +1 point
+              causes Swiss NSF probabilities to jump by <strong>0.5316</strong> and <strong>0.6362</strong>. Clipped
+              Linear at L=1/3 caps the max single-paper shift at <strong>0.0185</strong> while matching empirical smoothness to 99.9%.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ARTIFACTS & TRACE -->
+      <section class="section" id="artifacts">
+        <div class="section-head">
+          <h2>Reproducible Code, Data, Logs &amp; Agent Trace</h2>
+          <p class="section-note">Self-contained local CPU reproduction (<code>bash run.sh</code>; fast smoke check <code>DRY_RUN=1 bash run.sh</code>).</p>
+        </div>
+        <div class="files-grid">
+          <a class="file-card" href="README.md">
+            <div class="file-name">README.md</div>
+            <div class="file-desc">Full reproduction report, claim coverage table, gate table, and disclosure.</div>
+          </a>
+          <a class="file-card" href="run.sh">
+            <div class="file-name">run.sh &amp; run_repro.py</div>
+            <div class="file-desc">Portable end-to-end CPU runner supporting DRY_RUN=1 (&lt;1s smoke test).</div>
+          </a>
+          <a class="file-card" href="src/lotteries.py">
+            <div class="file-name">src/lotteries.py</div>
+            <div class="file-desc">Independent Algorithm 1, Madow sampling, Theorem 5.3 Softmax, and Swiss NSF baselines.</div>
+          </a>
+          <a class="file-card" href="results/summary.json">
+            <div class="file-name">results/summary.json</div>
+            <div class="file-desc">Machine-readable scorecard, arms, and upstream verification errors.</div>
+          </a>
+          <a class="file-card" href="results/gate.json">
+            <div class="file-name">results/gate.json</div>
+            <div class="file-desc">Automated results_gate.py verification across all 10 arms (PASSED).</div>
+          </a>
+          <a class="file-card" href="logs/repro_run.log">
+            <div class="file-name">logs/repro_run.log</div>
+            <div class="file-desc">Complete stdout log of the 14.3-minute local CPU reproduction run.</div>
+          </a>
+          <a class="file-card" href="claim_card.md">
+            <div class="file-name">claim_card.md &amp; coverage.md</div>
+            <div class="file-desc">Pre-registered claim card written before execution and full coverage audit.</div>
+          </a>
+          <a class="file-card" href="FINAL-CHECKS.md">
+            <div class="file-name">FINAL-CHECKS.md</div>
+            <div class="file-desc">Automated privacy, dry-run, and reproducibility hand-in check report.</div>
+          </a>
+          <a class="file-card" href="https://huggingface.co/datasets/Arunvarma2565/neurips26-trace-2605-20069-smooth-lotteries" target="_blank" rel="noopener">
+            <div class="file-name">Hub Agent Trace Dataset &rarr;</div>
+            <div class="file-desc">Cleaned Lor session trace published on Hugging Face Hub (also in trace/).</div>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        NeurIPS 2026 ML Intern Paper Reproduction Challenge &middot; arXiv:2605.20069 (Goldberg, Fanti &amp; Shah) &middot;
+        Official upstream repo: <a href="https://github.com/akgoldberg/smooth_lottery" target="_blank" rel="noopener">akgoldberg/smooth_lottery</a> (@1292b363) &middot;
+        Built with Lor (google/gemini-4-neon).
+      </div>
+    </footer>
+
+    <script>
+      (() => {
+        'use strict';
+
+        // Embedded stratified 40-paper real slices from results/demo_batches.json + Borderline AC batch
+        const REAL_DEMOS = {"neurips":{"scale_min":1,"scale_max":10,"n_total":4034,"papers":[{"scores":[9.0,9.0,8.0,9.0],"mean":8.75},{"scores":[8.0,7.0,7.0,7.0],"mean":7.25},{"scores":[6.0,7.0,7.0,8.0],"mean":7.0},{"scores":[6.0,6.0,8.0,7.0],"mean":6.75},{"scores":[8.0,7.0,6.0,6.0],"mean":6.75},{"scores":[6.0,6.0,6.0,7.0,8.0],"mean":6.6},{"scores":[4.0,8.0,8.0,6.0],"mean":6.5},{"scores":[6.0,6.0,7.0,7.0],"mean":6.5},{"scores":[5.0,8.0,6.0],"mean":6.333},{"scores":[7.0,5.0,7.0],"mean":6.333},{"scores":[7.0,5.0,6.0,7.0],"mean":6.25},{"scores":[6.0,7.0,5.0,7.0],"mean":6.25},{"scores":[3.0,7.0,7.0,8.0],"mean":6.25},{"scores":[6.0,7.0,6.0,6.0,6.0],"mean":6.2},{"scores":[4.0,8.0,7.0,5.0],"mean":6.0},{"scores":[7.0,6.0,5.0,6.0],"mean":6.0},{"scores":[3.0,6.0,7.0,8.0],"mean":6.0},{"scores":[8.0,4.0,6.0,6.0],"mean":6.0},{"scores":[6.0,6.0,5.0,7.0],"mean":6.0},{"scores":[5.0,6.0,6.0,7.0],"mean":6.0},{"scores":[6.0,5.0,7.0],"mean":6.0},{"scores":[6.0,5.0,5.0,6.0,7.0],"mean":5.8},{"scores":[5.0,6.0,5.0,7.0],"mean":5.75},{"scores":[6.0,7.0,7.0,3.0],"mean":5.75},{"scores":[7.0,6.0,6.0,4.0],"mean":5.75},{"scores":[7.0,2.0,7.0,7.0],"mean":5.75},{"scores":[6.0,7.0,4.0],"mean":5.667},{"scores":[6.0,6.0,6.0,4.0,6.0],"mean":5.6},{"scores":[3.0,7.0,6.0,6.0],"mean":5.5},{"scores":[7.0,6.0,6.0,3.0],"mean":5.5},{"scores":[6.0,4.0,4.0,8.0],"mean":5.5},{"scores":[5.0,5.0,7.0,5.0],"mean":5.5},{"scores":[5.0,5.0,6.0],"mean":5.333},{"scores":[5.0,5.0,5.0,6.0],"mean":5.25},{"scores":[5.0,5.0,6.0,5.0],"mean":5.25},{"scores":[7.0,3.0,6.0,5.0],"mean":5.25},{"scores":[4.0,7.0,5.0,5.0,4.0,5.0],"mean":5.0},{"scores":[7.0,4.0,4.0,5.0],"mean":5.0},{"scores":[6.0,3.0,5.0,5.0],"mean":4.75},{"scores":[3.0,3.0,3.0,5.0],"mean":3.5}]},"iclr":{"scale_min":1,"scale_max":10,"n_total":3710,"papers":[{"scores":[10.0,10.0,10.0,10.0],"mean":10.0},{"scores":[8.0,8.0,8.0,8.0],"mean":8.0},{"scores":[8.0,8.0,8.0,6.0],"mean":7.5},{"scores":[8.0,6.0,8.0,8.0],"mean":7.5},{"scores":[8.0,8.0,6.0],"mean":7.333},{"scores":[5.0,8.0,8.0,8.0],"mean":7.25},{"scores":[6.0,6.0,8.0,8.0],"mean":7.0},{"scores":[6.0,6.0,8.0,8.0],"mean":7.0},{"scores":[6.0,6.0,8.0,8.0],"mean":7.0},{"scores":[6.0,6.0,8.0,8.0],"mean":7.0},{"scores":[8.0,6.0,6.0,6.0,8.0],"mean":6.8},{"scores":[8.0,5.0,6.0,8.0],"mean":6.75},{"scores":[5.0,6.0,10.0,6.0],"mean":6.75},{"scores":[8.0,6.0,6.0],"mean":6.667},{"scores":[6.0,6.0,8.0],"mean":6.667},{"scores":[6.0,6.0,8.0,6.0],"mean":6.5},{"scores":[8.0,6.0,6.0,6.0],"mean":6.5},{"scores":[8.0,8.0,5.0,5.0],"mean":6.5},{"scores":[6.0,6.0,6.0,8.0],"mean":6.5},{"scores":[8.0,6.0,6.0,6.0],"mean":6.5},{"scores":[6.0,6.0,6.0,8.0,6.0],"mean":6.4},{"scores":[5.0,6.0,8.0],"mean":6.333},{"scores":[6.0,5.0,6.0,8.0],"mean":6.25},{"scores":[6.0,8.0,6.0,5.0],"mean":6.25},{"scores":[6.0,5.0,6.0,8.0],"mean":6.25},{"scores":[8.0,6.0,6.0,5.0],"mean":6.25},{"scores":[6.0,6.0,6.0,6.0],"mean":6.0},{"scores":[6.0,6.0,6.0,6.0],"mean":6.0},{"scores":[6.0,6.0,6.0],"mean":6.0},{"scores":[8.0,5.0,5.0,6.0],"mean":6.0},{"scores":[6.0,6.0,6.0],"mean":6.0},{"scores":[6.0,6.0,6.0,6.0],"mean":6.0},{"scores":[6.0,6.0,6.0],"mean":6.0},{"scores":[5.0,5.0,5.0,8.0],"mean":5.75},{"scores":[3.0,8.0,6.0,6.0],"mean":5.75},{"scores":[8.0,3.0,6.0,6.0],"mean":5.75},{"scores":[6.0,6.0,5.0],"mean":5.667},{"scores":[6.0,6.0,5.0,5.0],"mean":5.5},{"scores":[3.0,5.0,8.0,5.0],"mean":5.25},{"scores":[5.0,5.0,3.0,3.0,1.0,3.0],"mean":3.333}]},"swissnsf":{"scale_min":1,"scale_max":6,"n_total":353,"papers":[{"scores":[6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0],"mean":6.0},{"scores":[5.0,6.0,5.0,6.0,6.0,6.0,6.0,5.0],"mean":5.625},{"scores":[5.0,6.0,5.0,6.0,6.0,6.0,5.0,6.0,5.0],"mean":5.556},{"scores":[5.0,5.0,5.0,6.0,5.0,5.0,5.0,6.0],"mean":5.25},{"scores":[5.0,5.0,5.0,5.0,5.0,5.0,5.0,6.0],"mean":5.125},{"scores":[5.0,5.0,5.0,5.0,5.0,5.0,5.0],"mean":5.0},{"scores":[5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0],"mean":5.0},{"scores":[5.0,5.0,5.0,4.0,5.0,5.0,5.0,5.0],"mean":4.875},{"scores":[6.0,5.0,4.0,5.0,5.0,4.0,5.0,5.0],"mean":4.875},{"scores":[5.0,5.0,5.0,4.0,5.0,5.0,5.0],"mean":4.857},{"scores":[5.0,4.0,5.0,5.0,5.0,5.0,4.0],"mean":4.714},{"scores":[5.0,5.0,4.0,5.0,4.0,4.0,5.0,5.0],"mean":4.625},{"scores":[5.0,5.0,4.0,4.0,5.0,5.0,4.0,4.0,4.0],"mean":4.444},{"scores":[5.0,5.0,4.0,4.0,4.0,4.0,4.0,5.0],"mean":4.375},{"scores":[5.0,5.0,4.0,4.0,4.0,4.0,4.0,4.0,5.0],"mean":4.333},{"scores":[4.0,4.0,4.0,5.0,4.0,4.0,4.0,5.0,4.0],"mean":4.222},{"scores":[4.0,4.0,4.0,4.0,5.0,4.0,4.0,4.0],"mean":4.125},{"scores":[4.0,4.0,3.0,5.0,4.0,4.0,4.0,4.0],"mean":4.0},{"scores":[3.0,4.0,4.0,4.0,4.0,4.0,5.0,4.0],"mean":4.0},{"scores":[4.0,4.0,4.0,4.0,4.0,3.0,4.0,4.0,4.0],"mean":3.889},{"scores":[4.0,4.0,4.0,4.0,3.0,4.0,4.0],"mean":3.857},{"scores":[4.0,3.0,4.0,4.0,4.0,4.0,3.0,4.0,4.0],"mean":3.778},{"scores":[4.0,4.0,3.0,3.0,4.0,4.0,4.0],"mean":3.714},{"scores":[3.0,4.0,3.0,4.0,3.0,4.0,4.0,4.0],"mean":3.625},{"scores":[3.0,3.0,4.0,4.0,4.0,4.0,3.0,3.0],"mean":3.5},{"scores":[3.0,4.0,3.0,3.0,4.0,3.0,3.0,4.0],"mean":3.375},{"scores":[3.0,4.0,4.0,3.0,3.0,3.0,3.0],"mean":3.286},{"scores":[3.0,3.0,3.0,4.0,4.0,3.0,3.0,3.0,3.0],"mean":3.222},{"scores":[3.0,4.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0],"mean":3.111},{"scores":[3.0,4.0,3.0,3.0,3.0,3.0,2.0,3.0],"mean":3.0},{"scores":[3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0],"mean":3.0},{"scores":[3.0,3.0,3.0,3.0,3.0,3.0,3.0],"mean":3.0},{"scores":[3.0,3.0,3.0,3.0,3.0,3.0,2.0,3.0,3.0],"mean":2.889},{"scores":[3.0,3.0,3.0,2.0,3.0,3.0,3.0],"mean":2.857},{"scores":[3.0,3.0,2.0,2.0,3.0,2.0,4.0],"mean":2.714},{"scores":[2.0,3.0,3.0,2.0,2.0,3.0,2.0,3.0,2.0],"mean":2.444},{"scores":[3.0,2.0,2.0,2.0,2.0,2.0,2.0],"mean":2.143},{"scores":[2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0],"mean":2.0},{"scores":[2.0,2.0,2.0,2.0,1.0,2.0,2.0,2.0],"mean":1.875},{"scores":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"mean":1.0}]}};
+
+        const BORDERLINE_REVIEWS = [
+          [9,9,9,8],[9,8,9,8],[8,9,8,8],[8,8,8,8],[8,8,8,7],
+          [8,7,8,7],[7,8,7,7],[7,7,7,7],[7,7,7,6],[7,7,6,6],
+          [7,6,7,6],[6,6,6,6],[6,7,6,5],[6,6,6,5],[6,6,6,5],
+          [6,6,5,6],[6,6,5,5],[6,5,6,5],[6,5,6,5],[5,6,5,6],
+          [6,5,5,5],[5,6,5,5],[5,5,6,5],[5,5,5,5],[5,5,5,5],
+          [5,5,5,4],[5,5,4,5],[5,4,5,4],[5,4,4,5],[4,5,4,4],
+          [4,4,5,4],[4,4,4,4],[4,4,4,3],[4,3,4,3],[3,4,3,3],
+          [3,3,4,3],[3,3,3,3],[3,3,3,2],[3,2,3,2],[2,3,2,2],
+        ];
+
+        const DATASETS = {
+          borderline: {
+            label: 'Borderline AC Batch',
+            lo: 1, hi: 10, rEff: 4,
+            papers: BORDERLINE_REVIEWS.map((rv) => ({
+              scores: rv,
+              mean: (rv[0] + rv[1] + rv[2] + rv[3]) / 4,
+            })),
+          },
+          neurips: {
+            label: 'NeurIPS 2024 (Real slice of 4,034)',
+            lo: REAL_DEMOS.neurips.scale_min,
+            hi: REAL_DEMOS.neurips.scale_max,
+            rEff: 3,
+            papers: REAL_DEMOS.neurips.papers,
+          },
+          iclr: {
+            label: 'ICLR 2025 (Real slice of 3,710)',
+            lo: REAL_DEMOS.iclr.scale_min,
+            hi: REAL_DEMOS.iclr.scale_max,
+            rEff: 3,
+            papers: REAL_DEMOS.iclr.papers,
+          },
+          swissnsf: {
+            label: 'Swiss NSF (Real slice of 353)',
+            lo: REAL_DEMOS.swissnsf.scale_min,
+            hi: REAL_DEMOS.swissnsf.scale_max,
+            rEff: 5,
+            papers: REAL_DEMOS.swissnsf.papers,
+          },
+        };
+
+        const N = 40;
+
+        function makeRng(seed) {
+          let s = seed >>> 0;
+          return () => {
+            s = (s + 0x6d2b79f5) >>> 0;
+            let t = Math.imul(s ^ (s >>> 15), 1 | s);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+
+        const MC_SAMPLES = 1500;
+        const GUMBEL = new Float32Array(MC_SAMPLES * N);
+        (() => {
+          const rng = makeRng(202605);
+          for (let i = 0; i < GUMBEL.length; i++) {
+            const u = Math.max(1e-9, Math.min(1 - 1e-9, rng()));
+            GUMBEL[i] = -Math.log(-Math.log(u));
+          }
+        })();
+
+        function getBaseU(dsKey) {
+          const ds = DATASETS[dsKey];
+          const span = ds.hi - ds.lo;
+          return ds.papers.map((p) => Math.max(0, Math.min(1, (p.mean - ds.lo) / span)));
+        }
+
+        function computeCLL(uArr, k, L, rEff) {
+          const w = (L * rEff) / 2;
+          let zMin = Infinity, zMax = -Infinity;
+          const z = new Float64Array(N);
+          for (let i = 0; i < N; i++) {
+            const zi = w * uArr[i];
+            z[i] = zi;
+            if (zi < zMin) zMin = zi;
+            if (zi > zMax) zMax = zi;
+          }
+          let lo = -zMax - 0.5, hi = 1.0 - zMin + 0.5;
+          for (let it = 0; it < 54; it++) {
+            const mid = 0.5 * (lo + hi);
+            let sum = 0;
+            for (let i = 0; i < N; i++) {
+              const v = z[i] + mid;
+              sum += v <= 0 ? 0 : v >= 1 ? 1 : v;
+            }
+            if (sum < k) lo = mid; else hi = mid;
+          }
+          const b = 0.5 * (lo + hi);
+          const p = new Float64Array(N);
+          for (let i = 0; i < N; i++) {
+            const v = z[i] + b;
+            p[i] = v <= 0 ? 0 : v >= 1 ? 1 : v;
+          }
+          return { p, w, b, uLo: -b / w, uHi: (1 - b) / w };
+        }
+
+        const _ws = new Float64Array(N);
+        const _wi = new Int32Array(N);
+        function computeSoftmax(uArr, k, L, rEff) {
+          const tau = 2.0 / (Math.E * L * rEff);
+          const counts = new Float64Array(N);
+          for (let m = 0; m < MC_SAMPLES; m++) {
+            const base = m * N;
+            for (let i = 0; i < N; i++) {
+              _ws[i] = uArr[i] + tau * GUMBEL[base + i];
+              _wi[i] = i;
+            }
+            for (let j = 0; j < k; j++) {
+              let best = j, bv = _ws[_wi[j]];
+              for (let r = j + 1; r < N; r++) {
+                const v = _ws[_wi[r]];
+                if (v > bv) { bv = v; best = r; }
+              }
+              const tmp = _wi[j]; _wi[j] = _wi[best]; _wi[best] = tmp;
+              counts[_wi[j]] += 1;
+            }
+          }
+          for (let i = 0; i < N; i++) counts[i] /= MC_SAMPLES;
+          return { p: counts, tau };
+        }
+
+        function computeThreeTier(uArr, k, span) {
+          const sorted = Array.from(uArr).sort((a, b) => b - a);
+          const pivot = sorted[k - 1];
+          const halfBand = (span <= 5 ? 0.25 : 0.45) / span;
+          const hiCut = pivot + halfBand;
+          const loCut = pivot - halfBand;
+          const p = new Float64Array(N);
+          let autoCount = 0;
+          const midIdx = [];
+          for (let i = 0; i < N; i++) {
+            if (uArr[i] > hiCut + 1e-12) { p[i] = 1; autoCount++; }
+            else if (uArr[i] >= loCut - 1e-12) midIdx.push(i);
+          }
+          const rem = Math.max(0, k - autoCount);
+          const pMid = midIdx.length > 0 ? Math.min(1, rem / midIdx.length) : 0;
+          for (const idx of midIdx) p[idx] = pMid;
+          return { p, loCut, hiCut, pMid };
+        }
+
+        function madowSample(p, k, rng) {
+          const chosen = new Uint8Array(N);
+          let u0 = rng(), acc = 0, picked = 0;
+          for (let i = 0; i < N; i++) {
+            const prev = acc;
+            acc += p[i];
+            if (Math.floor(acc + u0) > Math.floor(prev + u0) && picked < k) { chosen[i] = 1; picked++; }
+          }
+          for (let i = 0; picked < k && i < N; i++) {
+            if (!chosen[i] && p[i] > 0) { chosen[i] = 1; picked++; }
+          }
+          return chosen;
+        }
+
+        function gumbelDraw(uArr, k, tau, rng) {
+          const arr = new Array(N);
+          for (let i = 0; i < N; i++) {
+            const u = Math.max(1e-9, Math.min(1 - 1e-9, rng()));
+            arr[i] = { i, val: uArr[i] + tau * -Math.log(-Math.log(u)) };
+          }
+          arr.sort((a, b) => b.val - a.val);
+          const chosen = new Uint8Array(N);
+          for (let j = 0; j < k; j++) chosen[arr[j].i] = 1;
+          return chosen;
+        }
+
+        function optUtil(uArr, k) {
+          const s = Array.from(uArr).sort((a, b) => b - a);
+          let sum = 0;
+          for (let i = 0; i < k; i++) sum += s[i];
+          return sum;
+        }
+
+        function regPerK(uArr, p, opt, k) {
+          let eu = 0;
+          for (let i = 0; i < N; i++) eu += p[i] * uArr[i];
+          return Math.max(0, (opt - eu) / k);
+        }
+
+        const state = {
+          dsKey: 'borderline',
+          L: 2.8,
+          k: 10,
+          drawCount: 1,
+          drawRng: makeRng(9042),
+          showThresh: true,
+          selectedPaper: 13,
+          bumpActive: false,
+          cllDraw: null,
+          smDraw: null,
+          cacheKey: '',
+          frontierPts: [],
+        };
+
+        const el = {
+          dsBtns: Array.from(document.querySelectorAll('[data-ds]')),
+          presetBtns: Array.from(document.querySelectorAll('[data-preset]')),
+          slL: document.getElementById('sl-L'),
+          slK: document.getElementById('sl-k'),
+          lblL: document.getElementById('lbl-L'),
+          lblK: document.getElementById('lbl-k'),
+          btnDraw: document.getElementById('btn-draw'),
+          btnBump: document.getElementById('btn-bump'),
+          btnThresh: document.getElementById('btn-thresh'),
+          legThresh: document.getElementById('leg-thresh'),
+          kRegret: document.getElementById('k-regret'),
+          kRegretSub: document.getElementById('k-regret-sub'),
+          kTiers: document.getElementById('k-tiers'),
+          kTiersSub: document.getElementById('k-tiers-sub'),
+          kBudget: document.getElementById('k-budget'),
+          kBudgetSub: document.getElementById('k-budget-sub'),
+          kLowest: document.getElementById('k-lowest'),
+          kLowestSub: document.getElementById('k-lowest-sub'),
+          svgProb: document.getElementById('svg-prob'),
+          svgFront: document.getElementById('svg-front'),
+          drawSub: document.getElementById('draw-sub'),
+          cllDrawStat: document.getElementById('cll-draw-stat'),
+          smDrawStat: document.getElementById('sm-draw-stat'),
+          stripCll: document.getElementById('strip-cll'),
+          stripSm: document.getElementById('strip-sm'),
+          axLeft: document.getElementById('ax-left'),
+          axRight: document.getElementById('ax-right'),
+          cutoffMarker: document.getElementById('cutoff-marker'),
+          perturbBar: document.getElementById('perturb-bar'),
+          perturbInfo: document.getElementById('perturb-info'),
+          pmCll: document.getElementById('pm-cll'),
+          pmCllSub: document.getElementById('pm-cll-sub'),
+          pmSm: document.getElementById('pm-sm'),
+          pmSmSub: document.getElementById('pm-sm-sub'),
+          pmTh: document.getElementById('pm-th'),
+          pmThSub: document.getElementById('pm-th-sub'),
+        };
+
+        const FRONTIER_LS = [0.8, 1.1, 1.5, 2.0, 2.7, 3.6, 4.8, 6.4, 8.5, 11.5, 16.0];
+        function ensureFrontier() {
+          const key = `${state.dsKey}-${state.k}`;
+          if (state.cacheKey === key) return;
+          const ds = DATASETS[state.dsKey];
+          const uBase = getBaseU(state.dsKey);
+          const opt = optUtil(uBase, state.k);
+          state.frontierPts = FRONTIER_LS.map((Lv) => {
+            const c = computeCLL(uBase, state.k, Lv, ds.rEff);
+            const s = computeSoftmax(uBase, state.k, Lv, ds.rEff);
+            return { L: Lv, cll: regPerK(uBase, c.p, opt, state.k), sm: regPerK(uBase, s.p, opt, state.k) };
+          });
+          state.cacheKey = key;
+        }
+
+        function pickDefaultBorderline() {
+          const ds = DATASETS[state.dsKey];
+          const span = ds.hi - ds.lo;
+          const uBase = getBaseU(state.dsKey);
+          const th = computeThreeTier(uBase, state.k, span);
+          for (let i = state.k; i < N; i++) {
+            const r_i = ds.papers[i].scores.length;
+            if (uBase[i] < th.loCut - 1e-12 && uBase[i] + 1 / (span * r_i) >= th.loCut - 1e-12) return i;
+          }
+          return Math.min(N - 1, state.k + 2);
+        }
+
+        function render(redrawSlate) {
+          const ds = DATASETS[state.dsKey];
+          const span = ds.hi - ds.lo;
+          const uBase = getBaseU(state.dsKey);
+          const idx = state.selectedPaper;
+          const rSel = ds.papers[idx].scores.length;
+          const uArr = uBase.slice();
+          if (state.bumpActive) uArr[idx] = Math.min(1.0, uArr[idx] + 1 / (span * rSel));
+
+          const cll = computeCLL(uArr, state.k, state.L, ds.rEff);
+          const sm = computeSoftmax(uArr, state.k, state.L, ds.rEff);
+          const th = computeThreeTier(uArr, state.k, span);
+
+          const baseCll = state.bumpActive ? computeCLL(uBase, state.k, state.L, ds.rEff) : cll;
+          const baseSm = state.bumpActive ? computeSoftmax(uBase, state.k, state.L, ds.rEff) : sm;
+          const baseTh = state.bumpActive ? computeThreeTier(uBase, state.k, span) : th;
+
+          if (redrawSlate || !state.cllDraw) {
+            state.cllDraw = madowSample(cll.p, state.k, state.drawRng);
+            state.smDraw = gumbelDraw(uArr, state.k, sm.tau, state.drawRng);
+          }
+
+          el.dsBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ds === state.dsKey)));
+          el.presetBtns.forEach((b) => {
+            const match =
+              (b.dataset.preset === 'oral' && state.k === 4) ||
+              (b.dataset.preset === 'main' && state.k === 10) ||
+              (b.dataset.preset === 'workshop' && state.k === 20);
+            b.setAttribute('aria-pressed', String(match));
+          });
+          el.lblL.textContent = `L = ${state.L.toFixed(1)} (w = ${cll.w.toFixed(1)}, τ = ${sm.tau.toFixed(3)})`;
+          el.lblK.textContent = `${Math.round((state.k / N) * 100)}% (${state.k} of ${N})`;
+          el.btnBump.setAttribute('aria-pressed', String(state.bumpActive));
+          el.btnBump.classList.toggle('bump-active', state.bumpActive);
+          el.btnThresh.setAttribute('aria-pressed', String(state.showThresh));
+          el.legThresh.hidden = !state.showThresh;
+
+          const opt = optUtil(uArr, state.k);
+          const rCll = regPerK(uArr, cll.p, opt, state.k);
+          const rSm = regPerK(uArr, sm.p, opt, state.k);
+          const ratio = rCll > 1e-5 ? rSm / rCll : rSm > 1e-4 ? 9.9 : 1.0;
+
+          el.kRegret.textContent = rCll <= 1e-4 && rSm > 1e-4 ? 'Zero regret' : `${ratio.toFixed(1)}× lower`;
+          el.kRegretSub.textContent = `CLL regret ${rCll.toFixed(3)} vs. Softmax ${rSm.toFixed(3)}`;
+
+          let nAcc = 0, nLot = 0, nRej = 0;
+          for (let i = 0; i < N; i++) {
+            if (cll.p[i] >= 1 - 1e-9) nAcc++;
+            else if (cll.p[i] <= 1e-9) nRej++;
+            else nLot++;
+          }
+          el.kTiers.textContent = `${nAcc} / ${nLot} / ${nRej}`;
+          el.kTiersSub.textContent = `CLL auto-accept / lottery / reject (Softmax: 0 / ${N} / 0)`;
+
+          const l1Cap = state.L / span;
+          el.kBudget.textContent = `≤ ${l1Cap.toFixed(3)}`;
+          el.kBudgetSub.textContent = `max total Δp for +1 review tick (L / ${span})`;
+
+          // Probability SVG
+          const W = 380, H = 230, padL = 44, padR = 14, padT = 22, padB = 38;
+          const pW = W - padL - padR, pH = H - padT - padB;
+          const uToSc = (u) => ds.lo + span * u;
+          const scoresAll = uArr.map(uToSc);
+          const minSc = Math.max(ds.lo, Math.floor(Math.min(...scoresAll) * 2) / 2 - 0.3);
+          const maxSc = Math.min(ds.hi, Math.ceil(Math.max(...scoresAll) * 2) / 2 + 0.3);
+          const sx = (sc) => padL + ((Math.max(minSc, Math.min(maxSc, sc)) - minSc) / (maxSc - minSc)) * pW;
+          const sy = (pr) => padT + pH - Math.max(0, Math.min(1, pr)) * pH;
+          const x0 = padL, x1 = padL + pW, y0 = padT, y1 = padT + pH;
+          const sLo = uToSc(cll.uLo), sHi = uToSc(cll.uHi);
+          const xLo = sx(sLo), xHi = sx(sHi);
+
+          let out = '';
+          if (xHi > xLo) out += `<rect x="${xLo.toFixed(1)}" y="${y0}" width="${(xHi - xLo).toFixed(1)}" height="${pH}" class="band-lot" />`;
+          if (x1 > xHi) out += `<rect x="${xHi.toFixed(1)}" y="${y0}" width="${(x1 - xHi).toFixed(1)}" height="${pH}" class="band-acc" />`;
+          if (xLo - x0 > 56) out += `<text x="${((x0 + xLo) / 2).toFixed(1)}" y="14" text-anchor="middle" font-size="13" class="svg-lbl">Reject p=0</text>`;
+          if (xHi - xLo > 54) out += `<text x="${((xLo + xHi) / 2).toFixed(1)}" y="14" text-anchor="middle" font-size="13" class="svg-lbl-cll">Lottery</text>`;
+          if (x1 - xHi > 52) out += `<text x="${((xHi + x1) / 2).toFixed(1)}" y="14" text-anchor="middle" font-size="13" class="svg-lbl-good">Accept p=1</text>`;
+
+          out += `<line x1="${x0}" y1="${sy(0.5).toFixed(1)}" x2="${x1}" y2="${sy(0.5).toFixed(1)}" class="ax-grid" />`;
+          out += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" class="ax-grid" />`;
+          out += `<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" class="ax-line" />`;
+          out += `<line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1}" class="ax-line" />`;
+          out += `<text x="${x0 - 6}" y="${(y1 + 4).toFixed(1)}" text-anchor="end" font-size="13" class="svg-lbl">0.0</text>`;
+          out += `<text x="${x0 - 6}" y="${(sy(0.5) + 4).toFixed(1)}" text-anchor="end" font-size="13" class="svg-lbl">0.5</text>`;
+          out += `<text x="${x0 - 6}" y="${(y0 + 5).toFixed(1)}" text-anchor="end" font-size="13" class="svg-lbl">1.0</text>`;
+
+          const tickStep = span <= 5 ? 1 : 2;
+          for (let sc = Math.ceil(minSc); sc <= Math.floor(maxSc); sc += tickStep) {
+            const tx = sx(sc);
+            out += `<line x1="${tx.toFixed(1)}" y1="${y1}" x2="${tx.toFixed(1)}" y2="${y1 + 4}" class="ax-line" />`;
+            out += `<text x="${tx.toFixed(1)}" y="${H - 20}" text-anchor="middle" font-size="13" class="svg-lbl">${sc}</text>`;
+          }
+          out += `<text x="${((x0 + x1) / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="13" class="svg-lbl">Mean Review Score (${ds.lo} to ${ds.hi})</text>`;
+
+          if (state.showThresh) {
+            const tLo = sx(uToSc(th.loCut)), tHi = sx(uToSc(th.hiCut)), yMid = sy(th.pMid);
+            out += `<polyline points="${x0},${y1} ${tLo.toFixed(1)},${y1} ${tLo.toFixed(1)},${yMid.toFixed(1)} ${tHi.toFixed(1)},${yMid.toFixed(1)} ${tHi.toFixed(1)},${y0} ${x1},${y0}" class="line-thresh" />`;
+          }
+          const order = Array.from({ length: N }, (_, i) => i).sort((a, b) => uArr[a] - uArr[b]);
+          out += `<polyline points="${order.map((i) => `${sx(uToSc(uArr[i])).toFixed(1)},${sy(sm.p[i]).toFixed(1)}`).join(' ')}" class="line-sm" />`;
+          const cllPts = [`${x0},${sy(Math.max(0, Math.min(1, cll.w * ((minSc - ds.lo) / span) + cll.b))).toFixed(1)}`];
+          if (sLo > minSc && sLo < maxSc) cllPts.push(`${xLo.toFixed(1)},${y1.toFixed(1)}`);
+          if (sHi > minSc && sHi < maxSc) cllPts.push(`${xHi.toFixed(1)},${y0.toFixed(1)}`);
+          cllPts.push(`${x1},${sy(Math.max(0, Math.min(1, cll.w * ((maxSc - ds.lo) / span) + cll.b))).toFixed(1)}`);
+          out += `<polyline points="${cllPts.join(' ')}" class="line-cll" />`;
+
+          for (let i = 0; i < N; i++) {
+            const cx = sx(uToSc(uArr[i]));
+            const isSel = i === idx;
+            out += `<circle cx="${cx.toFixed(1)}" cy="${sy(sm.p[i]).toFixed(1)}" r="${isSel ? 4.5 : 3}" class="${state.smDraw[i] ? 'dot-sm-in' : 'dot-sm-out'}" />`;
+            out += `<circle cx="${cx.toFixed(1)}" cy="${sy(cll.p[i]).toFixed(1)}" r="${isSel ? 5 : 3.4}" class="${isSel ? 'dot-sel' : state.cllDraw[i] ? 'dot-cll-in' : 'dot-cll-out'}" />`;
+          }
+          if (state.bumpActive) {
+            const xOld = sx(uToSc(uBase[idx])), yOld = sy(baseCll.p[idx]);
+            const xNew = sx(uToSc(uArr[idx])), yNew = sy(cll.p[idx]);
+            out += `<circle cx="${xOld.toFixed(1)}" cy="${yOld.toFixed(1)}" r="4" fill="none" stroke="var(--bad)" stroke-width="1.8" stroke-dasharray="2 2" />`;
+            out += `<line x1="${xOld.toFixed(1)}" y1="${yOld.toFixed(1)}" x2="${xNew.toFixed(1)}" y2="${yNew.toFixed(1)}" stroke="var(--bad)" stroke-width="2.4" />`;
+          }
+          el.svgProb.innerHTML = out;
+
+          // Frontier SVG
+          ensureFrontier();
+          const pts = state.frontierPts;
+          const fW = 340, fH = 230, fpL = 48, fpR = 14, fpT = 18, fpB = 38;
+          const fpW = fW - fpL - fpR, fpH = fH - fpT - fpB;
+          const maxR = Math.max(0.05, Math.ceil(Math.max(...pts.map((p) => p.sm)) * 20) / 20);
+          const fsx = (Lv) => fpL + ((Math.log(Lv) - Math.log(0.8)) / (Math.log(16.0) - Math.log(0.8))) * fpW;
+          const fsy = (rv) => fpT + fpH - (Math.min(maxR, Math.max(0, rv)) / maxR) * fpH;
+          const fx0 = fpL, fx1 = fpL + fpW, fy0 = fpT, fy1 = fpT + fpH;
+          let fout = '';
+          const midR = maxR / 2;
+          fout += `<line x1="${fx0}" y1="${fsy(midR).toFixed(1)}" x2="${fx1}" y2="${fsy(midR).toFixed(1)}" class="ax-grid" />`;
+          fout += `<line x1="${fx0}" y1="${fy0}" x2="${fx1}" y2="${fy0}" class="ax-grid" />`;
+          fout += `<line x1="${fx0}" y1="${fy1}" x2="${fx1}" y2="${fy1}" class="ax-line" />`;
+          fout += `<line x1="${fx0}" y1="${fy0}" x2="${fx0}" y2="${fy1}" class="ax-line" />`;
+          fout += `<text x="${fx0 - 6}" y="${(fy1 + 4).toFixed(1)}" text-anchor="end" font-size="13" class="svg-lbl">0</text>`;
+          fout += `<text x="${fx0 - 6}" y="${(fsy(midR) + 4).toFixed(1)}" text-anchor="end" font-size="13" class="svg-lbl">${midR.toFixed(2)}</text>`;
+          fout += `<text x="${fx0 - 6}" y="${(fy0 + 5).toFixed(1)}" text-anchor="end" font-size="13" class="svg-lbl">${maxR.toFixed(2)}</text>`;
+          for (const Lt of [1, 2, 4, 8, 16]) {
+            const tx = fsx(Lt);
+            fout += `<line x1="${tx.toFixed(1)}" y1="${fy1}" x2="${tx.toFixed(1)}" y2="${fy1 + 4}" class="ax-line" />`;
+            fout += `<text x="${tx.toFixed(1)}" y="${fH - 20}" text-anchor="middle" font-size="13" class="svg-lbl">${Lt}</text>`;
+          }
+          fout += `<text x="${((fx0 + fx1) / 2).toFixed(1)}" y="${fH - 5}" text-anchor="middle" font-size="13" class="svg-lbl">Smoothness L (log scale)</text>`;
+          const fcx = fsx(state.L);
+          fout += `<line x1="${fcx.toFixed(1)}" y1="${fy0}" x2="${fcx.toFixed(1)}" y2="${fy1}" class="cursor-line" />`;
+          fout += `<polyline points="${pts.map((p) => `${fsx(p.L).toFixed(1)},${fsy(p.sm).toFixed(1)}`).join(' ')}" class="line-sm" />`;
+          fout += `<polyline points="${pts.map((p) => `${fsx(p.L).toFixed(1)},${fsy(p.cll).toFixed(1)}`).join(' ')}" class="line-cll" />`;
+          const ySm = fsy(rSm), yCll = fsy(rCll);
+          fout += `<circle cx="${fcx.toFixed(1)}" cy="${ySm.toFixed(1)}" r="5" class="dot-frontier-sm" />`;
+          fout += `<circle cx="${fcx.toFixed(1)}" cy="${yCll.toFixed(1)}" r="5" class="dot-frontier-cll" />`;
+          if (Math.abs(yCll - ySm) > 15) {
+            const rightSide = fcx < fx1 - 85;
+            const lx = rightSide ? fcx + 8 : fcx - 8;
+            const anchor = rightSide ? 'start' : 'end';
+            fout += `<text x="${lx.toFixed(1)}" y="${(ySm - 4).toFixed(1)}" text-anchor="${anchor}" font-size="13" class="svg-lbl-sm svg-halo">SM ${rSm.toFixed(3)}</text>`;
+            fout += `<text x="${lx.toFixed(1)}" y="${Math.min(fy1 - 4, yCll + 14).toFixed(1)}" text-anchor="${anchor}" font-size="13" class="svg-lbl-cll svg-halo">CLL ${rCll.toFixed(3)}</text>`;
+          }
+          el.svgFront.innerHTML = fout;
+
+          // Paper strips
+          const buildStrip = (container, mask, isCll) => {
+            container.innerHTML = '';
+            let sum = 0, minV = Infinity, cnt = 0;
+            for (let i = 0; i < N; i++) {
+              const sc = uToSc(uArr[i]);
+              const acc = mask[i] === 1;
+              if (acc) { sum += sc; if (sc < minV) minV = sc; cnt++; }
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              let cls = 'p-cell';
+              if (acc) cls += isCll ? (cll.p[i] >= 1 - 1e-9 ? ' cll-auto' : ' cll-acc') : ' sm-acc';
+              if (i === idx) cls += ' selected';
+              btn.className = cls;
+              btn.title = `#${i + 1}: mean ${sc.toFixed(2)} (${acc ? 'Accepted' : 'Rejected'})`;
+              btn.addEventListener('click', () => { state.selectedPaper = i; render(false); });
+              container.appendChild(btn);
+            }
+            return { avg: cnt ? sum / cnt : 0, min: cnt ? minV : 0 };
+          };
+          const cStat = buildStrip(el.stripCll, state.cllDraw, true);
+          const sStat = buildStrip(el.stripSm, state.smDraw, false);
+          el.cllDrawStat.textContent = `avg ${cStat.avg.toFixed(2)}, min ${cStat.min.toFixed(2)}`;
+          el.smDrawStat.textContent = `avg ${sStat.avg.toFixed(2)}, min ${sStat.min.toFixed(2)}`;
+          el.axLeft.textContent = `#1 (${uToSc(uArr[0]).toFixed(2)}, highest)`;
+          el.axRight.textContent = `#40 (${uToSc(uArr[N - 1]).toFixed(2)}, lowest)`;
+          el.cutoffMarker.textContent = `Cutoff rank #${state.k} (score ${uToSc(uArr[state.k - 1]).toFixed(2)})`;
+          el.drawSub.textContent = `${ds.label} · Draw #${state.drawCount}: Teal = CLL auto-accept, Blue = CLL lottery, Orange = Softmax`;
+          el.kLowest.textContent = `${cStat.min.toFixed(2)} vs. ${sStat.min.toFixed(2)}`;
+          el.kLowestSub.textContent = `lowest score accepted in draw #${state.drawCount} (CLL vs. Softmax)`;
+
+          // Perturbation inspector
+          const uPert = uBase.slice();
+          uPert[idx] = Math.min(1.0, uPert[idx] + 1 / (span * rSel));
+          const pC0 = state.bumpActive ? baseCll.p : cll.p;
+          const pC1 = state.bumpActive ? cll.p : computeCLL(uPert, state.k, state.L, ds.rEff).p;
+          const pS0 = state.bumpActive ? baseSm.p : sm.p;
+          const pS1 = state.bumpActive ? sm.p : computeSoftmax(uPert, state.k, state.L, ds.rEff).p;
+          const pT0 = state.bumpActive ? baseTh.p : th.p;
+          const pT1 = state.bumpActive ? th.p : computeThreeTier(uPert, state.k, span).p;
+          let l1C = 0, l1S = 0, l1T = 0;
+          for (let i = 0; i < N; i++) {
+            l1C += Math.abs(pC1[i] - pC0[i]);
+            l1S += Math.abs(pS1[i] - pS0[i]);
+            l1T += Math.abs(pT1[i] - pT0[i]);
+          }
+          const rv = ds.papers[idx].scores;
+          const oldM = ds.papers[idx].mean;
+          const newM = Math.min(ds.hi, oldM + 1 / rSel);
+          el.perturbBar.classList.toggle('active', state.bumpActive);
+          el.perturbInfo.innerHTML =
+            `<strong>Submission #${idx + 1}</strong> (reviews [${rv.join(', ')}], mean ${oldM.toFixed(2)} &rarr; ${newM.toFixed(2)}): ` +
+            `${state.bumpActive ? 'Active' : 'Simulated'} +1 tick on 1 review (&Delta;X = 1/${span}). Smoothness cap L/${span} = <strong>${l1Cap.toFixed(3)}</strong>.`;
+          el.pmCll.textContent = `${(pC0[idx] * 100).toFixed(0)}% → ${(pC1[idx] * 100).toFixed(0)}%`;
+          el.pmCllSub.textContent = `‖Δp‖₁ = ${l1C.toFixed(3)} (smooth)`;
+          el.pmSm.textContent = `${(pS0[idx] * 100).toFixed(0)}% → ${(pS1[idx] * 100).toFixed(0)}%`;
+          el.pmSmSub.textContent = `‖Δp‖₁ = ${l1S.toFixed(3)} (smooth)`;
+          el.pmTh.textContent = `${(pT0[idx] * 100).toFixed(0)}% → ${(pT1[idx] * 100).toFixed(0)}%`;
+          el.pmThSub.textContent = `‖Δp‖₁ = ${l1T.toFixed(3)} (${l1T > l1Cap + 0.01 ? 'CLIFF' : 'step'})`;
+        }
+
+        el.dsBtns.forEach((b) => b.addEventListener('click', () => {
+          state.dsKey = b.dataset.ds;
+          state.bumpActive = false;
+          state.selectedPaper = pickDefaultBorderline();
+          render(true);
+        }));
+        el.presetBtns.forEach((b) => b.addEventListener('click', () => {
+          state.k = b.dataset.preset === 'oral' ? 4 : b.dataset.preset === 'main' ? 10 : 20;
+          el.slK.value = String(state.k);
+          state.selectedPaper = pickDefaultBorderline();
+          render(true);
+        }));
+        el.slL.addEventListener('input', () => { state.L = parseFloat(el.slL.value); render(true); });
+        el.slK.addEventListener('input', () => {
+          state.k = parseInt(el.slK.value, 10);
+          state.selectedPaper = pickDefaultBorderline();
+          render(true);
+        });
+        el.btnDraw.addEventListener('click', () => { state.drawCount++; render(true); });
+        el.btnBump.addEventListener('click', () => { state.bumpActive = !state.bumpActive; render(true); });
+        el.btnThresh.addEventListener('click', () => { state.showThresh = !state.showThresh; render(false); });
+
+        // Figure tabs
+        const FIGS = {
+          fig4: {
+            src: 'figures/fig4_regret_vs_L_k10pct.png',
+            cap: '<strong>Figure 4 Primary Reproduction (k/n = 10%):</strong> Solid lines show our independent reproduction; hollow markers overlay the authors\' published CSVs (0.0 max CLL error across all 45 real-data points).',
+          },
+          appg: {
+            src: 'figures/fig4_appendix_and_beta_sensitivity.png',
+            cap: '<strong>Appendix G &amp; Beta Protocol Sensitivity:</strong> Clipped Linear beats Top-k Softmax at all 120/120 (k, dataset, L) points across 10%, 33%, and 50%, and under both hierarchical and literal discretized i.i.d. Beta(2,2) protocols.',
+          },
+          sec71: {
+            src: 'figures/fig3_fig5_instability_and_tightness.png',
+            cap: '<strong>Sec. 7.1 Instability &amp; Sec. 7.3 Tightness:</strong> Left: Swiss NSF jumps by 0.53 (ICLR 2025) and 0.64 (NeurIPS 2024) on a single 1-point review edit, vs. 0.019 for Clipped Linear. Right: Clipped Linear matches its theoretical upper bound to 99.89% at n=1,000.',
+          },
+        };
+        const figBtns = Array.from(document.querySelectorAll('[data-fig]'));
+        const figImg = document.getElementById('fig-img');
+        const figCap = document.getElementById('fig-caption');
+        figBtns.forEach((b) => b.addEventListener('click', () => {
+          const f = FIGS[b.dataset.fig];
+          figBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          figImg.src = f.src;
+          figCap.innerHTML = f.cap;
+        }));
+
+        state.selectedPaper = pickDefaultBorderline();
+        render(true);
+      })();
+    </script>
+  </body>
+</html>

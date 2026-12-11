@@ -1,0 +1,52 @@
+=== Smooth Partial Lotteries (arXiv:2605.20069) Full Local CPU Reproduction ===
+Loaded iclr      : n=3710 (dropped 1), r_min=3, r_med=4
+Loaded neurips   : n=4034 (dropped 1), r_min=3, r_med=4
+Loaded swissnsf  : n=353 (dropped 0), r_min=5, r_med=8
+
+[Regret vs. L] k10pct (frac=10.00%, mc=10000)
+  beta              : n= 200, k=  20 | L=1.0: CLL=0.0475 (±0.0034) vs SM=0.1238 (±0.0052) | gap=0.0763 | all_better=True
+  beta_iid_discrete : n= 200, k=  20 | L=1.0: CLL=0.0493 (±0.0033) vs SM=0.1117 (±0.0055) | gap=0.0624 | all_better=True
+  iclr              : n=3710, k= 371 | L=1.0: CLL=0.0729 vs SM=0.1196 | gap=0.0467 | all_better=True
+  neurips           : n=4034, k= 403 | L=1.0: CLL=0.0666 vs SM=0.1049 | gap=0.0383 | all_better=True
+  swissnsf          : n= 353, k=  35 | L=1.0: CLL=0.0482 vs SM=0.1230 | gap=0.0748 | all_better=True
+
+[Regret vs. L] k33pct (frac=33.33%, mc=10000)
+  beta              : n= 200, k=  67 | L=1.0: CLL=0.0270 (±0.0020) vs SM=0.0591 (±0.0019) | gap=0.0321 | all_better=True
+  beta_iid_discrete : n= 200, k=  67 | L=1.0: CLL=0.0418 (±0.0015) vs SM=0.0593 (±0.0018) | gap=0.0175 | all_better=True
+  iclr              : n=3710, k=1237 | L=1.0: CLL=0.0576 vs SM=0.0642 | gap=0.0066 | all_better=True
+  neurips           : n=4034, k=1345 | L=1.0: CLL=0.0535 vs SM=0.0588 | gap=0.0053 | all_better=True
+  swissnsf          : n= 353, k= 118 | L=1.0: CLL=0.0311 vs SM=0.0628 | gap=0.0317 | all_better=True
+
+[Regret vs. L] k50pct (frac=50.00%, mc=10000)
+  beta              : n= 200, k= 100 | L=1.0: CLL=0.0193 (±0.0019) vs SM=0.0375 (±0.0016) | gap=0.0182 | all_better=True
+  beta_iid_discrete : n= 200, k= 100 | L=1.0: CLL=0.0322 (±0.0013) vs SM=0.0394 (±0.0013) | gap=0.0072 | all_better=True
+  iclr              : n=3710, k=1855 | L=1.0: CLL=0.0415 vs SM=0.0430 | gap=0.0015 | all_better=True
+  neurips           : n=4034, k=2017 | L=1.0: CLL=0.0393 vs SM=0.0403 | gap=0.0010 | all_better=True
+  swissnsf          : n= 353, k= 176 | L=1.0: CLL=0.0191 vs SM=0.0384 | gap=0.0193 | all_better=True
+
+[Sec. 7.1 Single-Review Instability at k/n=10%]
+  beta      : SwissNSF max|dp|=0.800 (L_emp=25.20) | Thresh max|dp|=0.500 (L_emp=12.5) | CLL(L=0.20) max|dp|=0.0044 (L_emp=0.199 <= 0.200)
+  iclr      : SwissNSF max|dp|=0.532 (L_emp=9.57) | Thresh max|dp|=0.500 (L_emp=9.0) | CLL(L=0.33) max|dp|=0.0185 (L_emp=0.333 <= 0.333)
+  neurips   : SwissNSF max|dp|=0.636 (L_emp=11.45) | Thresh max|dp|=0.500 (L_emp=9.0) | CLL(L=0.33) max|dp|=0.0185 (L_emp=0.333 <= 0.333)
+  swissnsf  : SwissNSF max|dp|=0.923 (L_emp=38.31) | Thresh max|dp|=0.500 (L_emp=5.0) | CLL(L=0.20) max|dp|=0.0199 (L_emp=0.199 <= 0.200)
+
+[Sec. 7.3 Global Smoothness Tightness (n=1,000)]
+  k=100, L=1.0: CLL ratio=0.9989 | Softmax ratio=0.8120
+  k=100, L=2.0: CLL ratio=0.9989 | Softmax ratio=0.6440
+  k=100, L=3.0: CLL ratio=0.9989 | Softmax ratio=0.6813
+  k=100, L=4.0: CLL ratio=0.9989 | Softmax ratio=0.6290
+  k=100, L=5.0: CLL ratio=0.9989 | Softmax ratio=0.6688
+  k=333, L=1.0: CLL ratio=0.9985 | Softmax ratio=0.9227
+  k=333, L=2.0: CLL ratio=0.9985 | Softmax ratio=0.7280
+  k=333, L=3.0: CLL ratio=0.9985 | Softmax ratio=0.7160
+  k=333, L=4.0: CLL ratio=0.9985 | Softmax ratio=0.6960
+  k=333, L=5.0: CLL ratio=0.9985 | Softmax ratio=0.6552
+  k=500, L=1.0: CLL ratio=0.9980 | Softmax ratio=1.0253
+  k=500, L=2.0: CLL ratio=0.9980 | Softmax ratio=0.5700
+  k=500, L=3.0: CLL ratio=0.9980 | Softmax ratio=0.7133
+  k=500, L=4.0: CLL ratio=0.9980 | Softmax ratio=0.6750
+  k=500, L=5.0: CLL ratio=0.9980 | Softmax ratio=0.6720
+
+Completed full reproduction in 855.1s -> results/results.json
+Wrote results/summary.json, results/records.jsonl, and results/gate_records.jsonl
+Wrote 3 figures in figures/

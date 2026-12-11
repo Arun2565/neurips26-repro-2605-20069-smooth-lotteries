@@ -1,0 +1,106 @@
+{
+ "tool": "export_trace.py 0.8.6",
+ "exported_at": "2026-12-11T18:06:44+05:30",
+ "settings": {
+  "reasoning": false,
+  "subagents": true,
+  "max_chars": 20000,
+  "redact_words": 3
+ },
+ "redacted": {
+  "email": 40,
+  "home-path": 202,
+  "id": 59,
+  "identity": 44,
+  "word": 91
+ },
+ "session_hashes": {
+  "salt": "3ac5339cfa826b91",
+  "hashes": [
+   "04796aef11b799d22f9b",
+   "0616accf89eaf6219e51",
+   "0989ad55f6fba27a3981",
+   "09abfe1003213ac2a85a",
+   "0ba01fde22b20e1ddbb0",
+   "0ea9e57aacc4917856e7",
+   "12aa8325cc0bbe867d33",
+   "18e65a87375bce334999",
+   "1f3e8c7564c1a8470573",
+   "232caa4953ed72f03a09",
+   "2d2b812a7b2847b9cfc6",
+   "3ad3d0950f64521a78e1",
+   "4636f27ad0689f29f2bc",
+   "525cf6818bd766efe336",
+   "52acc4589ff09ece0810",
+   "52c20413093298e0c5a3",
+   "54bf03cc851a13fd6093",
+   "55ca28cf1ac80a998360",
+   "5652dd31b86c80606f2f",
+   "5916b9c2a68efe9c3094",
+   "5be378dd9b99da1e251e",
+   "612e1d7164c59aafb302",
+   "632ac93378e1d8c76dd1",
+   "687bf1f93a71fec94ae6",
+   "697d6f8af673c1968f0b",
+   "7252d024665322d70abb",
+   "75f2b6382130fba8cec2",
+   "77e48823fe3e6109b524",
+   "79656dd37722ccba5862",
+   "938e33d6edcdae07d8bd",
+   "94756bcbd05cabe85f2c",
+   "9497ef9e4734b1cc0d2f",
+   "9916398faf12f093173d",
+   "9f68285060b6f6c340bd",
+   "a9bb613fe01d8257b169",
+   "b1f4195b7fab9bfe45a4",
+   "b237d673af30c7b17354",
+   "b8ac306465f65472be44",
+   "bc181f6f2c55ebd73ae4",
+   "bed408d9225cac70a739",
+   "c949e313260fddb8d4cf",
+   "cbb9aad77329a483adc4",
+   "d2b9b9ba4cab895895e3",
+   "d6a033cda513d71c49c4",
+   "d9b3b7de96d40af13e82",
+   "dbee8a22efff15a2a144",
+   "ddd45b2354df68cb5648",
+   "edad9573aa8c58e1f304",
+   "f0d204631d9f19b1e6f0",
+   "f8cb190febabb01e98ef"
+  ]
+ },
+ "files": [
+  {
+   "file": "session.jsonl",
+   "events_read": 609,
+   "events_written": 452,
+   "first_event": "2026-12-11T11:30:07.168Z",
+   "last_event": "2026-12-11T12:36:41.094Z",
+   "user_messages_after_brief": 3,
+   "other_messages_after_brief": {
+    "notification": 4
+   },
+   "dropped": {
+    "event: agent_spec": 2,
+    "event: extension": 11,
+    "extension message": 2,
+    "event: tool_definitions": 1,
+    "the agent's notes between tool calls (kept only with --with-notes, your user's choice)": 86,
+    "tool output: private folder": 14,
+    "tool output: file outside the project": 73,
+    "event: work_summary": 48,
+    "arguments of a file tool call whose output is withheld": 38,
+    "tool output: a command that names a path outside the project": 8,
+    "tool output: listing command": 9,
+    "non-text part": 31,
+    "event: finish": 7
+   },
+   "settings": {
+    "reasoning": false,
+    "subagents": true,
+    "max_chars": 20000,
+    "redact_words": 3
+   }
+  }
+ ]
+}

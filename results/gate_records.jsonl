@@ -1,0 +1,10 @@
+{"arm": "beta_k10pct_cll", "group": "fig4_beta_k10pct", "run": 0, "score": 0.95247, "regret_per_k_at_L1": 0.04753, "valid": 1.0}
+{"arm": "beta_k10pct_softmax", "group": "fig4_beta_k10pct", "run": 0, "score": 0.87622, "regret_per_k_at_L1": 0.12378, "valid": 1.0}
+{"arm": "iclr_k10pct_cll", "group": "fig4_iclr_k10pct", "run": 0, "score": 0.92708, "regret_per_k_at_L1": 0.07292, "valid": 1.0}
+{"arm": "iclr_k10pct_softmax", "group": "fig4_iclr_k10pct", "run": 0, "score": 0.88038, "regret_per_k_at_L1": 0.11962, "valid": 1.0}
+{"arm": "neurips_k10pct_cll", "group": "fig4_neurips_k10pct", "run": 0, "score": 0.93337, "regret_per_k_at_L1": 0.06663, "valid": 1.0}
+{"arm": "neurips_k10pct_softmax", "group": "fig4_neurips_k10pct", "run": 0, "score": 0.89506, "regret_per_k_at_L1": 0.10494, "valid": 1.0}
+{"arm": "swissnsf_k10pct_cll", "group": "fig4_swissnsf_k10pct", "run": 0, "score": 0.95179, "regret_per_k_at_L1": 0.04821, "valid": 1.0}
+{"arm": "swissnsf_k10pct_softmax", "group": "fig4_swissnsf_k10pct", "run": 0, "score": 0.877, "regret_per_k_at_L1": 0.123, "valid": 1.0}
+{"arm": "beta_iid_discrete_k10pct_cll", "group": "fig4_beta_iid_discrete_k10pct", "run": 0, "score": 0.95065, "regret_per_k_at_L1": 0.04935, "valid": 1.0}
+{"arm": "beta_iid_discrete_k10pct_softmax", "group": "fig4_beta_iid_discrete_k10pct", "run": 0, "score": 0.88829, "regret_per_k_at_L1": 0.11171, "valid": 1.0}
